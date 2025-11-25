@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>לוח אימפקט – דמו</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-elevated: #0b1020;
+      --bg-card: #101828;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.15);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border-subtle: #1f2937;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #facc15;
+      --radius-lg: 18px;
+      --radius-sm: 10px;
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.65);
+      --transition-fast: 0.18s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0, #020617 40%, #000 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      direction: rtl;
+    }
+
+    .app {
+      max-width: 1320px;
+      width: 100%;
+      background: linear-gradient(145deg, rgba(15,23,42,0.98), rgba(15,23,42,0.93));
+      border-radius: 24px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: var(--shadow-soft);
+      padding: 20px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      backdrop-filter: blur(16px);
+    }
+
+    /* Top bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 20% 20%, #f97316, #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: white;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.8);
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title h1 {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-title span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .tag-pill {
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.16);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      color: #a5f3fc;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+    }
+
+    .select,
+    .button-ghost {
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text-main);
+      font-size: 12px;
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .select:hover,
+    .button-ghost:hover {
+      background: rgba(30, 64, 175, 0.32);
+      border-color: rgba(129, 140, 248, 0.9);
+      transform: translateY(-1px);
+    }
+
+    .button-primary {
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white;
+      font-size: 12px;
+      padding: 7px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(55, 48, 163, 0.55);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
+    }
+
+    .button-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow: 0 14px 35px rgba(55, 48, 163, 0.75);
+    }
+
+    /* Layout main grid */
+    .grid-main {
+      display: grid;
+      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.6fr);
+      grid-template-rows: auto auto auto;
+      gap: 16px;
+      margin-top: 4px;
+    }
+
+    .grid-full {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.6fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, rgba(79, 70, 229, 0.18), transparent 55%),
+        linear-gradient(145deg, rgba(15,23,42,0.98), rgba(15,23,42,0.92));
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 14px 14px 15px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.9);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-title span.icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .badge-soft {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* KPI row */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .kpi-card {
+      background: radial-gradient(circle at top, rgba(79,70,229,0.22), transparent 65%);
+      border-radius: var(--radius-sm);
+      padding: 10px 10px 11px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kpi-value {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .kpi-trend {
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .trend-up { color: var(--success); }
+    .trend-down { color: var(--danger); }
+    .trend-neutral { color: var(--warning); }
+
+    .progress-track {
+      margin-top: 4px;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #4f46e5, #22c55e);
+      width: 68%;
+    }
+
+    /* Pills & lists */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      font-size: 10px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: var(--text-muted);
+    }
+
+    .list {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .list-item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .list-title { font-size: 12px; }
+    .list-meta { font-size: 11px; color: var(--text-muted); }
+    .list-metric { font-size: 13px; font-weight: 500; }
+
+    .tag-soft {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Digital */
+    .pill-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .pill-legend span::before {
+      content: "●";
+      margin-left: 4px;
+      font-size: 9px;
+    }
+
+    .pill-legend .insta::before { color: #e11d48; }
+    .pill-legend .tiktok::before { color: #22c55e; }
+    .pill-legend .fb::before { color: #0ea5e9; }
+
+    .mini-chart {
+      margin-top: 6px;
+      height: 90px;
+      border-radius: 12px;
+      background: radial-gradient(circle at top, rgba(79, 70, 229, 0.28), transparent 60%);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 7px 8px;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .bar {
+      flex: 1;
+      border-radius: 4px 4px 999px 999px;
+      background: linear-gradient(180deg, rgba(129, 140, 248, 0.95), rgba(30, 64, 175, 0.05));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bar::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 28%;
+      background: linear-gradient(180deg, rgba(248, 250, 252, 0.55), transparent);
+      mix-blend-mode: screen;
+    }
+
+    .bar:nth-child(1) { height:55%; }
+    .bar:nth-child(2) { height:70%; }
+    .bar:nth-child(3) { height:90%; }
+    .bar:nth-child(4) { height:60%; }
+    .bar:nth-child(5) { height:75%; }
+
+    .mini-chart-x {
+      margin-top: 4px;
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Stats */
+    .chips-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chip {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+    }
+
+    .stat-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .stat-box {
+      font-size: 11px;
+      padding: 7px 8px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label { color: var(--text-muted); }
+    .stat-value { font-size: 14px; font-weight: 500; }
+
+    /* Insights */
+    .insights-list {
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .insight {
+      display: flex;
+      gap: 6px;
+    }
+
+    .insight-icon {
+      font-size: 14px;
+      margin-top: 1px;
+    }
+
+    .insight-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .insight-title { font-weight: 500; font-size: 12px; }
+    .insight-meta { font-size: 11px; color: var(--text-muted); }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .grid-main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .grid-full {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .kpi-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 12px; }
+
+      .app {
+        padding: 14px 12px 16px;
+        border-radius: 18px;
+      }
+
+      .top-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .controls {
+        justify-content: flex-start;
+      }
+
+      .kpi-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .card {
+        padding: 12px 11px 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top bar -->
+    <div class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">ID</div>
+        <div class="brand-title">
+          <h1>Impact Dashboard</h1>
+          <span>שטח · דיגיטל · תקשורת · מרצ'נדייז · אימפקט</span>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="tag-pill">
+          <span class="tag-dot"></span>
+          ניטור קמפיין בזמן אמת
+        </div>
+        <button class="select">
+          קמפיין: מטה משפחות החטופים ▼
+        </button>
+        <button class="select">
+          7 ימים אחרונים ▼
+        </button>
+        <button class="button-primary">
+          ⇪ יצוא צילום מצב
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI row -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">
+            <span class="icon">◎</span>
+            סטטוס קמפיין – השבוע
+          </div>
+          <div class="card-subtitle">
+            מבט משולב על שטח, דיגיטל, תקשורת והמרה לפעולה.
+          </div>
+        </div>
+        <span class="badge-soft">עודכן לפני 3 דקות</span>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">
+            חשיפה כוללת
+            <span class="kpi-trend trend-up">↑ 18%</span>
+          </div>
+          <div class="kpi-value">482,000</div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:72%"></div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">
+            מתנדבים פעילים
+            <span class="kpi-trend trend-up">↑ 9%</span>
+          </div>
+          <div class="kpi-value">136</div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:64%"></div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">
+            אזכורים בתקשורת
+            <span class="kpi-trend trend-neutral">• יציב</span>
+          </div>
+          <div class="kpi-value">18</div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:50%"></div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">
+            מהלכים משמעותיים
+            <span class="kpi-trend trend-up">↑ אימפקט</span>
+          </div>
+          <div class="kpi-value">4</div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:80%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main grid -->
+    <div class="grid-main">
+      <!-- Field activity -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <span class="icon">🏙</span>
+              פעילות שטח
+            </div>
+            <div class="card-subtitle">
+              אירועים, משתתפים ונוכחות פיזית.
+            </div>
+          </div>
+          <span class="badge-soft">7 אירועים · 2,350 משתתפים</span>
+        </div>
+
+        <div class="pill-row">
+          <span class="pill">הפגנות: 2</span>
+          <span class="pill">קמפוסים: 3</span>
+          <span class="pill">דוכנים: 2</span>
+        </div>
+
+        <div class="list">
+          <div class="list-item">
+            <div class="list-item-main">
+              <div class="list-title">תל אביב – הפגנה מרכזית</div>
+              <div class="list-meta">1,200 משתתפים · רוטשילד · 3 שעות</div>
+            </div>
+            <div class="list-metric">
+              <span class="tag-soft">אימפקט גבוה</span>
+            </div>
+          </div>
+          <div class="list-item">
+            <div class="list-item-main">
+              <div class="list-title">ירושלים – עצרת משפחות</div>
+              <div class="list-meta">600 משתתפים · מול הכנסת</div>
+            </div>
+            <div class="list-metric">
+              <span class="tag-soft">סיקור תקשורתי</span>
+            </div>
+          </div>
+          <div class="list-item">
+            <div class="list-item-main">
+              <div class="list-title">פעילות בקמפוסים – 3 מוסדות</div>
+              <div class="list-meta">550 אינטראקציות · 310 פרטים חדשים</div>
+            </div>
+            <div class="list-metric">
+              <span class="tag-soft">משפך מתנדבים</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Digital -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <span class="icon">📱</span>
+              ביצועי דיגיטל
+            </div>
+            <div class="card-subtitle">
+              חשיפה, מעורבות ותנועה לפעולה לפי פלטפורמה.
+            </div>
+          </div>
+          <span class="badge-soft">רב־פלטפורמי</span>
+        </div>
+
+        <div class="pill-legend">
+          <span class="insta">אינסטגרם</span>
+          <span class="tiktok">טיקטוק</span>
+          <span class="fb">פייסבוק</span>
+        </div>
+
+        <div class="mini-chart">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+        <div class="mini-chart-x">
+          <span>א'</span><span>ב'</span><span>ג'</span><span>ד'</span><span>ה'</span>
+        </div>
+
+        <div class="stat-grid-2" style="margin-top:10px;">
+          <div class="stat-box">
+            <div class="stat-label">חשיפה שבועית</div>
+            <div class="stat-value">450k</div>
+            <div class="stat-label">↑ 22% מול שבוע קודם</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">קליקים לפעולה</div>
+            <div class="stat-value">3,200</div>
+            <div class="stat-label">הרשמה · תרומה · שיתוף</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Media & merch + Impact & team -->
+      <div class="grid-full">
+        <!-- Media & merch -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                <span class="icon">📰</span>
+                תקשורת ומרצ'נדייז
+              </div>
+              <div class="card-subtitle">
+                נראטיב בתקשורת ומרצ'נדייז כמנוע קשר.
+              </div>
+            </div>
+            <span class="badge-soft">18 אזכורים · 3k פריטים</span>
+          </div>
+
+          <div class="chips-row" style="margin-bottom:8px;">
+            <span class="chip">טלוויזיה: 3</span>
+            <span class="chip">רדיו: 4</span>
+            <span class="chip">אתרי חדשות: 9</span>
+            <span class="chip">פודקאסטים: 2</span>
+          </div>
+
+          <div class="stat-grid-2">
+            <div class="stat-box">
+              <div class="stat-label">סיקור חיובי / ניטרלי</div>
+              <div class="stat-value">12 / 5</div>
+              <div class="stat-label">אייטם שלילי אחד במעקב</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">חזרת מסר ליבה</div>
+              <div class="stat-value">78%</div>
+              <div class="stat-label">"המשפחות דורשות אחריות"</div>
+            </div>
+          </div>
+
+          <div style="margin-top:10px; font-size:11px; color:var(--text-muted);">
+            מרצ'נדייז כמשפך קשר (השבוע):
+          </div>
+          <div class="stat-grid-2" style="margin-top:6px;">
+            <div class="stat-box">
+              <div class="stat-label">פריטים שחולקו</div>
+              <div class="stat-value">1,620</div>
+              <div class="stat-label">חולצות, צמידים, דגלים</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">אנשים שנכנסו למעגל</div>
+              <div class="stat-value">260</div>
+              <div class="stat-label">45 הפכו למתנדבי ליבה</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Impact & team (insights) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                <span class="icon">⚡</span>
+                תובנות והמלצות המשך
+              </div>
+              <div class="card-subtitle">
+                תובנות אוטומטיות על בסיס נתוני השטח, הדיגיטל והתקשורת.
+              </div>
+            </div>
+            <span class="badge-soft">לשימוש הנהלת הקמפיין</span>
+          </div>
+
+          <div class="insights-list">
+            <div class="insight">
+              <div class="insight-icon">➀</div>
+              <div class="insight-text">
+                <div class="insight-title">חיזוק נוכחות בצפון</div>
+                <div class="insight-meta">
+                  מעורבות דיגיטלית גבוהה מחיפה והגליל, כמעט ללא אירועי שטח השבוע.
+                </div>
+              </div>
+            </div>
+
+            <div class="insight">
+              <div class="insight-icon">➁</div>
+              <div class="insight-text">
+                <div class="insight-title">שכפול פורמט "עדות מהשטח"</div>
+                <div class="insight-meta">
+                  סרטוני וידאו קצרים עם עדויות אישיות אחראים ל־65% מהמעורבות באינסטגרם וטיקטוק.
+                </div>
+              </div>
+            </div>
+
+            <div class="insight">
+              <div class="insight-icon">➂</div>
+              <div class="insight-text">
+                <div class="insight-title">המרת מרצ'נדייז למתנדבי ליבה</div>
+                <div class="insight-meta">
+                  מומלץ לייצר מהלך המשך ייעודי ל־260 אנשי קשר שנאספו דרך מרצ'נדייז – פוטנציאל גבוה לגיוס פעילים.
+                </div>
+              </div>
+            </div>
+
+            <div class="insight">
+              <div class="insight-icon">➃</div>
+              <div class="insight-text">
+                <div class="insight-title">יישור מסרים בין כל הזירות</div>
+                <div class="insight-meta">
+                  לוודא שמסר שבועי אחד עובר לשטח, לדוברים ולדיגיטל – נראטיב אחד, מופעים שונים.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team & volunteers card -->
+      <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <span class="icon">👥</span>
+              צוות, מתנדבים ומשאבים
+            </div>
+            <div class="card-subtitle">
+              מבט על המודל ההיברידי – אנשי מקצוע ומתנדבים.
+            </div>
+          </div>
+          <span class="badge-soft">42 מתנדבי ליבה · 136 פעילים השבוע</span>
+        </div>
+
+        <div class="stat-grid-2">
+          <div class="stat-box">
+            <div class="stat-label">אנשי מקצוע בליבת הקמפיין</div>
+            <div class="stat-value">7</div>
+            <div class="stat-label">קריאייטיב, דיגיטל, מדיה, שטח</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">מתנדבים פעילים השבוע</div>
+            <div class="stat-value">136</div>
+            <div class="stat-label">42 מתנדבים קבועים</div>
+          </div>
+        </div>
+
+        <div class="list" style="margin-top:10px;">
+          <div class="list-item">
+            <div class="list-item-main">
+              <div class="list-title">ימי שיא פעילות</div>
+              <div class="list-meta">ראשון, שלישי, חמישי – עומס גבוה בשטח ובדיגיטל</div>
+            </div>
+            <div class="list-metric">
+              <span class="tag-soft">לתגבר צוות</span>
+            </div>
+          </div>
+          <div class="list-item">
+            <div class="list-item-main">
+              <div class="list-title">פערי כיסוי</div>
+              <div class="list-meta">צפון ודרום – פעילות דיגיטלית קיימת, מעט מתנדבים בשטח</div>
+            </div>
+            <div class="list-metric">
+              <span class="tag-soft">איתור רכזים מקומיים</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>
